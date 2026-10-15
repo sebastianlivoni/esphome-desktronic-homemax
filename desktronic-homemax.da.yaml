@@ -1,28 +1,26 @@
-# Dansk eksempel: samme opsætning som desktronic-homemax.yaml,
-# men med danske navne i Home Assistant.
+# Dansk eksempel til en Wemos D1 mini (ESP8266), koblet direkte til bordet.
+# Samme opsætning som desktronic-homemax.yaml, men med danske navne.
 
 esphome:
   name: desktronic-homemax
   friendly_name: Desktronic HomeMax
 
-esp32:
-  board: esp32-c3-devkitm-1
-  variant: esp32c3
+esp8266:
+  board: d1_mini
 
 external_components:
   - source:
       type: local
       path: components
-    components: [ homemax_desk ]
+    components: [homemax_desk]
 
 uart:
   id: uart_bus
-  tx_pin: GPIO21   # -> LV4 -> HV4 -> RJ12 pin 5 (bordets RX)
-  rx_pin: GPIO20   # <- LV3 <- HV3 <- RJ12 pin 3 (bordets TX)
+  tx_pin: GPIO14 # D5 -> RJ12 pin 5 (bordets RX)
+  rx_pin: GPIO13 # D7 <- RJ12 pin 3 (bordets TX)
   baud_rate: 9600
 
 logger:
-  hardware_uart: USB_SERIAL_JTAG
   level: DEBUG
 
 homemax_desk:
@@ -73,7 +71,7 @@ homemax_desk:
         height: 75
       - name: "Stå"
         height: 110
-    other_option: "Andet"   # vises, når bordet ikke står ved et forvalg
+    other_option: "Andet" # vises, når bordet ikke står ved et forvalg
 
   # Hukommelsespositioner (betjeningspanelet har kun 1 og 2, styreboksen gemmer 4)
   position1:
@@ -126,12 +124,12 @@ homemax_desk:
     name: "Styreboks forbundet"
 
   # Indstillinger
-  auto_limits: true        # læs højdeområde og brugergrænser fra styreboksen
-  min_height: 75           # cm, bruges indtil styreboksen melder sit område
-  max_height: 119          # cm
-  standing_height: 95      # cm, fra denne højde tæller det som stående
-  nudge_step: 1            # cm pr. tryk på Op 1 cm / Ned 1 cm
-  poll_interval: 60s       # hvor ofte brugergrænser læses / forbindelsen tjekkes, 0s = fra
+  auto_limits: true # læs højdeområde og brugergrænser fra styreboksen
+  min_height: 75 # cm, bruges indtil styreboksen melder sit område
+  max_height: 119 # cm
+  standing_height: 95 # cm, fra denne højde tæller det som stående
+  nudge_step: 1 # cm pr. tryk på Op 1 cm / Ned 1 cm
+  poll_interval: 60s # hvor ofte brugergrænser læses / forbindelsen tjekkes, 0s = fra
 
 # Tid fra Home Assistant, bruges til at nulstille ståtiden ved midnat
 time:
@@ -163,7 +161,6 @@ ota:
 wifi:
   ssid: !secret wifi_ssid
   password: !secret wifi_password
-  output_power: 8.5dB
   ap:
     ssid: "Livingroom Fallback Hotspot"
     password: !secret ap_password

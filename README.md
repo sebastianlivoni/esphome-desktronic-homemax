@@ -1,8 +1,8 @@
 # esphome-desktronic-homemax
 
-An [ESPHome](https://esphome.io) component for **Desktronic HomeMax** standing desks. It connects an ESP32 to the desk controller's RJ12 port so you can control the desk from Home Assistant: move it, go to a specific height, use and save memory positions, and track how much you stand.
+An [ESPHome](https://esphome.io) component for **Desktronic HomeMax** standing desks. It connects an ESP8266 or ESP32 to the desk controller's RJ12 port so you can control the desk from Home Assistant: move it, go to a specific height, use and save memory positions, and track how much you stand.
 
-The HomeMax uses a Jiecang controller that talks serial (UART) at 9600 baud. This component was written and tested on a HomeMax with an ESP32-C3 Super Mini.
+The HomeMax uses a Jiecang controller that talks serial (UART) at 9600 baud. This component was written and tested on a HomeMax with a Wemos D1 mini (ESP8266) and an ESP32-C3 Super Mini.
 
 ## Features
 
@@ -24,13 +24,34 @@ The HomeMax uses a Jiecang controller that talks serial (UART) at 9600 baud. Thi
 
 You need:
 
-- An ESP32 board. The example uses an **ESP32-C3 Super Mini**, but any ESP32 with a free UART works.
-- A **bidirectional logic level converter** (3.3 V ↔ 5 V), for example a 4-channel BSS138 module. The desk uses 5 V logic and the ESP32 uses 3.3 V, so don't connect them directly.
+- An **ESP8266** or **ESP32** board. The example config uses a **Wemos D1 mini (ESP8266)**.
 - An **RJ12 breakout board** or a cut RJ12 cable to reach the controller's pins.
+- For an ESP32: a **bidirectional logic level converter** (3.3 V ↔ 5 V), for example a 4-channel BSS138 module. See [Why the ESP8266 needs no level converter](#why-the-esp8266-needs-no-level-converter).
 
-The desk's RJ12 port supplies enough power for the ESP32-C3, including WiFi, so no separate power supply is needed.
+The desk's RJ12 port supplies enough power for the board, including WiFi, so no separate power supply is needed.
 
-### Wiring
+### Wiring (Wemos D1 mini)
+
+| RJ12 (controller) | Wemos D1 mini |
+|---|---|
+| Pin 2 (GND) | G |
+| Pin 3 (controller TX) | D7 (GPIO13, RX) |
+| Pin 4 (VCC) | 5V |
+| Pin 5 (controller RX) | D5 (GPIO14, TX) |
+
+The D1 mini's own regulator turns the desk's 5 V into the 3.3 V the ESP8266 needs. The controller accepts the ESP8266's 3.3 V TX signal.
+
+Keep the power wires (Pin 2 and Pin 4) short and soldered. WiFi draws short current spikes, and the resistance of breadboard contacts and long jumper wires can make the voltage dip enough to reset the board.
+
+> **Check your pins with a multimeter before connecting anything.** Pin numbering depends on which way you count, and other controller models may differ. With the controller powered, the controller's TX pin sits near 5 V and flickers while the desk moves. Never connect a GPIO to a pin that carries more than 5 V.
+
+### Why the ESP8266 needs no level converter
+
+The desk uses 5 V logic, and Espressif's datasheet rates the ESP8266's GPIO for 3.6 V. Unofficially, Espressif's CEO Teo Swee Ann wrote in the ESP8266 Facebook group that the ESP8266 "is 5V tolerant at the IO. while the supply voltage is at 3.3V", as reported in [Ask Hackaday: Is The ESP8266 5V Tolerant?](https://hackaday.com/2016/07/28/ask-hackaday-is-the-esp8266-5v-tolerant/) (July 2016). This setup relies on that, and it has worked fine on a HomeMax.
+
+It isn't in any datasheet, and an Espressif forum employee has advised against applying 5 V to the IO. If you want to be on the safe side, use a level converter as described for the ESP32 below.
+
+### Wiring (ESP32-C3 Super Mini, with level converter)
 
 | RJ12 (controller) | Level converter | ESP32-C3 Super Mini |
 |---|---|---|
@@ -42,9 +63,22 @@ The desk's RJ12 port supplies enough power for the ESP32-C3, including WiFi, so 
 
 All grounds must be connected together: RJ12 Pin 2, both GND pins of the level converter, and the ESP32's G pin. The level converter's HV side is connected to RJ12 Pin 4 and the ESP32's 5V pin, and the LV side gets 3.3 V from the 3V3 pin.
 
-Keep the power wires (Pin 2 and Pin 4) short and soldered. WiFi draws short current spikes, and the resistance of breadboard contacts and long jumper wires can make the voltage dip enough to reset the ESP32.
+For an ESP32-C3, change the top of the example config to:
 
-> **Check your pins with a multimeter before connecting anything.** Pin numbering depends on which way you count, and other controller models may differ. With the controller powered, the controller's TX pin sits near 5 V and flickers while the desk moves. Never connect the level converter to a pin that carries more than 5 V.
+```yaml
+esp32:
+  board: esp32-c3-devkitm-1
+  variant: esp32c3
+
+uart:
+  id: uart_bus
+  tx_pin: GPIO21
+  rx_pin: GPIO20
+  baud_rate: 9600
+
+logger:
+  hardware_uart: USB_SERIAL_JTAG  # keep logging off the desk's UART
+```
 
 ![ESP32-C3 Super Mini wired to the RJ12 breakout through the level converter](images/wiring.webp)
 
@@ -61,8 +95,8 @@ external_components:
 
 uart:
   id: uart_bus
-  tx_pin: GPIO21
-  rx_pin: GPIO20
+  tx_pin: GPIO14  # D5 on a D1 mini
+  rx_pin: GPIO13  # D7 on a D1 mini
   baud_rate: 9600
 
 homemax_desk:
@@ -77,7 +111,7 @@ homemax_desk:
     name: "Stop"
 ```
 
-A complete example with every feature is in [`desktronic-homemax.yaml`](desktronic-homemax.yaml). The same example with Danish entity names is in [`desktronic-homemax.da.yaml`](desktronic-homemax.da.yaml). Both expect a `secrets.yaml` next to them:
+A complete example for the Wemos D1 mini with every feature is in [`desktronic-homemax.yaml`](desktronic-homemax.yaml). The same example with Danish entity names is in [`desktronic-homemax.da.yaml`](desktronic-homemax.da.yaml). Both expect a `secrets.yaml` next to them:
 
 ```yaml
 wifi_ssid: "your-wifi"
@@ -86,13 +120,6 @@ ap_password: "fallback-hotspot-password"
 web_username: "admin"
 web_password: "password-for-the-web-page"
 api_key: "generate one at https://esphome.io/components/api.html"
-```
-
-On an ESP32-C3, keep logging on USB so it doesn't interfere with the desk's UART:
-
-```yaml
-logger:
-  hardware_uart: USB_SERIAL_JTAG
 ```
 
 ## Configuration
@@ -193,7 +220,7 @@ The counter isn't saved across restarts.
 
 ### Web page
 
-With ESPHome's `web_server`, the ESP32 serves its own control page at `http://<name>.local` (or its IP address), which works without Home Assistant. Protect it with a password, otherwise anyone on your network can move the desk:
+With ESPHome's `web_server`, the board serves its own control page at `http://<name>.local` (or its IP address), which works without Home Assistant. Protect it with a password, otherwise anyone on your network can move the desk:
 
 ```yaml
 web_server:
@@ -235,7 +262,7 @@ For template buttons, scripts, and automations:
 
 ### Protocol
 
-Messages from the ESP32 to the controller:
+Messages from the ESP to the controller:
 
 ```
 F1 F1 <command> <length> <data...> <checksum> 7E
@@ -304,15 +331,15 @@ Other Jiecang controllers may use different bytes, which is why the position and
 
 ## Troubleshooting
 
-**The Height sensor stays empty.** The controller only reports while the desk moves. Move it once with the handset. If it's still empty, the controller's TX line isn't reaching the ESP32's RX pin: check the wiring, the shared ground, and whether TX and RX are swapped.
+**The Height sensor stays empty.** The controller only reports while the desk moves. Move it once with the handset. If it's still empty, the controller's TX line isn't reaching the board's RX pin: check the wiring, the shared ground, and whether TX and RX are swapped.
 
-**Height works, but the desk doesn't move.** The ESP32's TX line isn't reaching the controller's RX pin. Check that wire, and try swapping the two data wires on the level converter. This component needs a controller that supports go-to-height (`0x1B`). To test it, send `F1 F1 1B 02 03 20 40 7E` (go to 80 cm) with a template button and `uart.write`.
+**Height works, but the desk doesn't move.** The board's TX line isn't reaching the controller's RX pin. Check that wire, and check that TX and RX aren't swapped. This component needs a controller that supports go-to-height (`0x1B`). To test it, send `F1 F1 1B 02 03 20 40 7E` (go to 80 cm) with a template button and `uart.write`.
 
-**The ESP32 restarts or WiFi doesn't connect on desk power.** The desk's port supplies enough power, but WiFi draws short current spikes, and resistance in the wiring makes the voltage dip. Keep the power wires short and soldered instead of using a breadboard. If that isn't enough, add a 470–1000 µF electrolytic capacitor (rated 10 V or more) between the ESP32's 5V and G pins, as close to the board as possible, with the minus side (stripe) on G. Lowering `output_power` under `wifi:` also reduces the spikes.
+**The board restarts or WiFi doesn't connect on desk power.** The desk's port supplies enough power, but WiFi draws short current spikes, and resistance in the wiring makes the voltage dip. Keep the power wires short and soldered instead of using a breadboard. If that isn't enough, add a 470–1000 µF electrolytic capacitor (rated 10 V or more) between the board's 5V and G pins, as close to the board as possible, with the minus side (stripe) on G. Lowering `output_power` under `wifi:` also reduces the spikes.
 
 **WiFi is unreliable.** Many ESP32-C3 Super Mini boards have a poorly matched antenna. `output_power: 8.5dB` under `wifi:` often helps.
 
-**Controller Connected is off.** The controller doesn't answer requests. Check the TX wire (ESP32 → controller RX) and the shared ground. If everything else works, set `poll_interval: 0s` to turn the check off.
+**Controller Connected is off.** The controller doesn't answer requests. Check the TX wire (board TX → controller RX) and the shared ground. If everything else works, set `poll_interval: 0s` to turn the check off.
 
 **Memory positions don't work.** Your controller may use different command bytes. Watch the DEBUG log for unrecognized messages, or see [Verified commands](#verified-commands).
 

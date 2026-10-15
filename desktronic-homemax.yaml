@@ -1,25 +1,26 @@
+# Example for a Wemos D1 mini (ESP8266), wired directly to the desk.
+# desktronic-homemax.da.yaml is the same config with Danish names.
+
 esphome:
   name: desktronic-homemax
   friendly_name: Desktronic HomeMax
 
-esp32:
-  board: esp32-c3-devkitm-1
-  variant: esp32c3
+esp8266:
+  board: d1_mini
 
 external_components:
   - source:
       type: local
       path: components
-    components: [ homemax_desk ]
+    components: [homemax_desk]
 
 uart:
   id: uart_bus
-  tx_pin: GPIO21   # -> LV4 -> HV4 -> RJ12 pin 5 (desk RX)
-  rx_pin: GPIO20   # <- LV3 <- HV3 <- RJ12 pin 3 (desk TX)
+  tx_pin: GPIO14 # D5 -> RJ12 pin 5 (desk RX)
+  rx_pin: GPIO13 # D7 <- RJ12 pin 3 (desk TX)
   baud_rate: 9600
 
 logger:
-  hardware_uart: USB_SERIAL_JTAG
   level: DEBUG
 
 homemax_desk:
@@ -70,7 +71,7 @@ homemax_desk:
         height: 75
       - name: "Stand"
         height: 110
-    other_option: "Other"   # shown when the desk is at none of the presets
+    other_option: "Other" # shown when the desk is at none of the presets
 
   # Memory positions (the handset only has 1 and 2, the controller stores 4)
   position1:
@@ -123,12 +124,12 @@ homemax_desk:
     name: "Controller Connected"
 
   # Settings
-  auto_limits: true        # read the height range and user limits from the controller
-  min_height: 75           # cm, used until the controller reports its range
-  max_height: 119          # cm
-  standing_height: 95      # cm, from this height on you count as standing
-  nudge_step: 1            # cm per press of Up 1 cm / Down 1 cm
-  poll_interval: 60s       # how often to read user limits / check the connection, 0s = off
+  auto_limits: true # read the height range and user limits from the controller
+  min_height: 75 # cm, used until the controller reports its range
+  max_height: 119 # cm
+  standing_height: 95 # cm, from this height on you count as standing
+  nudge_step: 1 # cm per press of Up 1 cm / Down 1 cm
+  poll_interval: 60s # how often to read user limits / check the connection, 0s = off
 
 # Time from Home Assistant, used to reset the standing time at midnight
 time:
@@ -160,7 +161,6 @@ ota:
 wifi:
   ssid: !secret wifi_ssid
   password: !secret wifi_password
-  output_power: 8.5dB
   ap:
     ssid: "Livingroom Fallback Hotspot"
     password: !secret ap_password
