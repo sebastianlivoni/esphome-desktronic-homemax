@@ -111,7 +111,7 @@ homemax_desk:
     name: "Stop"
 ```
 
-A complete example for the Wemos D1 mini with every feature is in [`desktronic-homemax.yaml`](desktronic-homemax.yaml). The same example with Danish entity names is in [`desktronic-homemax.da.yaml`](desktronic-homemax.da.yaml). Both expect a `secrets.yaml` next to them:
+A complete example for the Wemos D1 mini with every feature is in [`desktronic-homemax.yaml`](desktronic-homemax.yaml). It expects a `secrets.yaml` next to it:
 
 ```yaml
 wifi_ssid: "your-wifi"
@@ -121,6 +121,17 @@ web_username: "admin"
 web_password: "password-for-the-web-page"
 api_key: "generate one at https://esphome.io/components/api.html"
 ```
+
+### Language
+
+The example takes its entity names from a language file. Pick one at the top of the config:
+
+```yaml
+packages:
+  lang: !include lang/da.yaml   # lang/en.yaml = English, lang/da.yaml = Danish
+```
+
+To add a language, copy [`lang/en.yaml`](lang/en.yaml) and translate the names. Entity IDs in Home Assistant are made from the names, so switching languages on a device that's already set up gives its entities new IDs.
 
 ## Configuration
 

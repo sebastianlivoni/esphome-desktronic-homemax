@@ -1,5 +1,8 @@
 # Example for a Wemos D1 mini (ESP8266), wired directly to the desk.
-# desktronic-homemax.da.yaml is the same config with Danish names.
+
+# Entity names: lang/en.yaml (English) or lang/da.yaml (Danish)
+packages:
+  lang: !include lang/en.yaml
 
 esphome:
   name: desktronic-homemax
@@ -28,100 +31,100 @@ homemax_desk:
 
   # Height and movement
   height:
-    name: "Height"
+    name: "${height}"
   height_percent:
-    name: "Height Percent"
+    name: "${height_percent}"
   height_min:
-    name: "Height Min"
+    name: "${height_min}"
   height_max:
-    name: "Height Max"
+    name: "${height_max}"
   user_height_min:
-    name: "User Height Min"
+    name: "${user_height_min}"
   user_height_max:
-    name: "User Height Max"
+    name: "${user_height_max}"
   set_user_height_max:
-    name: "Set Current as User Max"
+    name: "${set_user_height_max}"
   set_user_height_min:
-    name: "Set Current as User Min"
+    name: "${set_user_height_min}"
   clear_user_height_max:
-    name: "Clear User Max"
+    name: "${clear_user_height_max}"
   clear_user_height_min:
-    name: "Clear User Min"
+    name: "${clear_user_height_min}"
   move_up:
-    name: "Move up"
+    name: "${move_up}"
   move_down:
-    name: "Move down"
+    name: "${move_down}"
   stop:
-    name: "Stop"
+    name: "${stop}"
   nudge_up:
-    name: "Up 1 cm"
+    name: "${nudge_up}"
   nudge_down:
-    name: "Down 1 cm"
+    name: "${nudge_down}"
   target_height:
-    name: "Target Height"
+    name: "${target_height}"
     mode: box
   cover:
-    name: "Desk"
+    name: "${cover}"
 
   # Named height presets
   preset:
-    name: "Desk Preset"
+    name: "${preset}"
     presets:
-      - name: "Sit"
+      - name: "${preset_sit}"
         height: 75
-      - name: "Stand"
+      - name: "${preset_stand}"
         height: 110
-    other_option: "Other" # shown when the desk is at none of the presets
+    other_option: "${preset_other}" # shown when the desk is at none of the presets
 
   # Memory positions (the handset only has 1 and 2, the controller stores 4)
   position1:
-    name: "Position 1"
+    name: "${position1}"
   position2:
-    name: "Position 2"
+    name: "${position2}"
   position3:
-    name: "Position 3"
+    name: "${position3}"
   position4:
-    name: "Position 4"
+    name: "${position4}"
   position1_height:
-    name: "Position 1 Height"
+    name: "${position1_height}"
   position2_height:
-    name: "Position 2 Height"
+    name: "${position2_height}"
   position3_height:
-    name: "Position 3 Height"
+    name: "${position3_height}"
   position4_height:
-    name: "Position 4 Height"
+    name: "${position4_height}"
   save_position1:
-    name: "Save Current as Position 1"
+    name: "${save_position1}"
   save_position2:
-    name: "Save Current as Position 2"
+    name: "${save_position2}"
   save_position3:
-    name: "Save Current as Position 3"
+    name: "${save_position3}"
   save_position4:
-    name: "Save Current as Position 4"
+    name: "${save_position4}"
   set_position1:
-    name: "Set Position 1"
+    name: "${set_position1}"
     mode: box
   set_position2:
-    name: "Set Position 2"
+    name: "${set_position2}"
     mode: box
   set_position3:
-    name: "Set Position 3"
+    name: "${set_position3}"
     mode: box
   set_position4:
-    name: "Set Position 4"
+    name: "${set_position4}"
     mode: box
   refresh_positions:
-    name: "Refresh Positions"
+    name: "${refresh_positions}"
 
   # Status
   moving:
-    name: "Moving"
+    name: "${moving}"
   standing:
-    name: "Standing"
+    name: "${standing}"
   standing_time:
-    name: "Standing Time Today"
+    name: "${standing_time}"
   controller_connected:
-    name: "Controller Connected"
+    name: "${controller_connected}"
 
   # Settings
   auto_limits: true # read the height range and user limits from the controller
